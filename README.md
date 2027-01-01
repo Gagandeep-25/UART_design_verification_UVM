@@ -1,5 +1,42 @@
 # UART Design Verification using UVM Methodology
 
+`UART` · `UVM` · `SYSTEMVERILOG`
+
+Configurable UART framing with UVM data checking and a separate baud generator test environment.
+
+## How it works
+
+The receiver checks the start bit near its midpoint, counts oversampling ticks, then handles data, optional parity and one or two stop bits. The UART scoreboard compares TX data with RX output. The baud bench checks tick intervals separately.
+
+**Serial input → RX state machine → Received data**
+
+[Start with the source](UART/uart_rx.sv) · [Related implementation](UVM_testbench/monitor.sv)
+
+## Reproduction notes
+
+Use the DUT_full.sv and TESTBENCH_full.sv pair under UVM_testbench/full_DUT_TB with UVM enabled. Select tb_uvm. The test starts rb. Keep the standalone baud suite separate.
+
+## Verification matrix
+
+| Requirement | Method | Status |
+|---|---|---|
+| UART payload | TX data versus RX output | Implemented |
+| Boundary behavior | Cross parity enable, parity type and stop count at each baud. Inject a wrong parity bit and an early stop transition. Check error outputs independently of payload. | Proposed regression |
+| Coverage closure | Collect per-seed results and cross coverage | Unconfirmed |
+
+## Review note
+
+The monitor waits for TX completion before waiting for the falling RX completion edge. An earlier RX event can be missed. Collect both independently with watchdogs and pair by frame.
+
+---
+
+[Gagandeep L S](https://github.com/Gagandeep-25) · [Project files](https://github.com/Gagandeep-25/UART_design_verification_UVM)
+
+---
+
+<details>
+<summary>Original project notes and supporting material</summary>
+
 ## 🎯 Project Overview
 
 A comprehensive **design verification project** for a UART (Universal Asynchronous Receiver Transmitter) module using **industry-standard UVM (Universal Verification Methodology)** framework. This project demonstrates advanced verification techniques including constrained random stimulus generation, functional coverage metrics, and systematic testbench architecture.
@@ -197,3 +234,5 @@ This project demonstrates hands-on expertise in:
 - **Problem-Solving:** Systematic identification and resolution of design issues
 
 Ideal for roles in **Design Verification Engineering**, **Verification IP Development**, and **Quality Assurance for Digital Design**.
+
+</details>
